@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flores para ti, mamá</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* ====== Textos fáciles de cambiar están en el HTML de abajo ====== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #05040c;
+    font-family: 'Poppins', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- Cielo ---------- */
+  .cielo {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 110%, #1b1f4a 0%, transparent 60%),
+      linear-gradient(to bottom, #04030a 0%, #0b0b22 55%, #141a3d 100%);
+  }
+  .estrella {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    animation: titilar var(--d) ease-in-out infinite;
+    animation-delay: var(--r);
+  }
+  @keyframes titilar {
+    0%, 100% { opacity: .2; }
+    50% { opacity: 1; }
+  }
+  .luna {
+    position: absolute;
+    top: 4%; right: 7%;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: #fdfdf5;
+    box-shadow: 0 0 25px 8px rgba(255,255,240,.45), 0 0 70px 20px rgba(255,255,240,.15);
+  }
+  .fugaz {
+    position: absolute;
+    width: 90px; height: 2px;
+    background: linear-gradient(to left, #fff, transparent);
+    border-radius: 2px;
+    opacity: 0;
+    transform: rotate(-25deg);
+    animation: fugaz 6s linear infinite;
+    animation-delay: var(--r);
+  }
+  @keyframes fugaz {
+    0% { opacity: 0; transform: rotate(-25deg) translateX(0); }
+    3% { opacity: 1; }
+    12% { opacity: 0; transform: rotate(-25deg) translateX(-260px); }
+    100% { opacity: 0; transform: rotate(-25deg) translateX(-260px); }
+  }
+
+  /* ---------- Pantalla inicial (corazón) ---------- */
+  .inicio {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 30px;
+    cursor: pointer;
+    z-index: 10;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .inicio.oculto { opacity: 0; transform: scale(.85); pointer-events: none; }
+
+  .toca {
+    color: #fff;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    text-shadow: 0 0 8px #c04cff, 0 0 18px #9b2cff;
+    animation: brillo 2s ease-in-out infinite;
+  }
+  .toca::after {
+    content: '';
+    display: block;
+    width: 70px; height: 2px;
+    margin: 12px auto 0;
+    background: linear-gradient(90deg, transparent, #ff4d8d, transparent);
+  }
+  @keyframes brillo {
+    0%, 100% { opacity: .75; }
+    50% { opacity: 1; }
+  }
+
+  .corazon {
+    width: 120px;
+    filter: drop-shadow(0 0 18px rgba(190, 80, 255, .8));
+    animation: latido 1.2s ease-in-out infinite;
+  }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+  }
+
+  /* ---------- Escena del ramo ---------- */
+  .escena {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    padding-bottom: 4vh;
+    pointer-events: none;
+  }
+
+  .titulo {
+    position: absolute;
+    top: 13vh; left: 0; right: 0;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.4rem, 9vw, 4rem);
+    color: #c77dff;
+    text-shadow: 0 0 10px #9d4edd, 0 0 28px #7b2cbf;
+    opacity: 0;
+    transform: translateY(-15px);
+    transition: opacity 1.5s ease 2.8s, transform 1.5s ease 2.8s;
+    padding: 0 16px;
+  }
+  .subtitulo {
+    display: block;
+    margin-top: 6px;
+    font-size: .5em;
+    color: #e9c7ff;
+  }
+  .abierto .titulo { opacity: 1; transform: none; }
+
+  .ramo {
+    position: relative;
+    width: 340px;
+    height: 460px;
+    transform-origin: bottom center;
+  }
+  @media (max-height: 640px) { .ramo { transform: scale(.8); } }
+  @media (max-width: 360px)  { .ramo { transform: scale(.85); } }
+
+  /* Envoltura morada */
+  .envoltura {
+    position: absolute;
+    left: 50%; bottom: 0;
+    width: 210px; height: 230px;
+    transform: translateX(-50%) scale(0);
+    transform-origin: bottom center;
+    transition: transform 1s cubic-bezier(.34,1.56,.64,1);
+  }
+  .abierto .envoltura { transform: translateX(-50%) scale(1); }
+  .envoltura.atras  { z-index: 1; }
+  .envoltura.frente { z-index: 5; }
+
+  .papel {
+    position: absolute; inset: 0;
+    clip-path: polygon(0% 0%, 100% 0%, 58% 100%, 42% 100%);
+  }
+  .atras .papel {
+    background: linear-gradient(to bottom, #5a189a, #3c096c);
+  }
+  .frente .papel {
+    top: 70px;
+    clip-path: polygon(0% 0%, 50% 18%, 100% 0%, 58% 100%, 42% 100%);
+    background: linear-gradient(160deg, #b45cf0 0%, #8a2be2 45%, #5a189a 100%);
+  }
+  .frente .papel::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(100deg, rgba(255,255,255,.08) 0 8px, transparent 8px 22px);
+  }
+  .moño {
+    position: absolute;
+    left: 50%; bottom: 52px;
+    transform: translateX(-50%);
+    z-index: 6;
+    width: 60px; height: 24px;
+    opacity: 0;
+    transition: opacity .6s ease 1s;
+  }
+  .abierto .moño { opacity: 1; }
+  .moño::before, .moño::after {
+    content: '';
+    position: absolute; top: 0;
+    width: 28px; height: 22px;
+    background: #ff7eb6;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.12);
+  }
+  .moño::before { left: 0; transform: rotate(-20deg); }
+  .moño::after  { right: 0; transform: rotate(20deg); }
+  .moño span {
+    position: absolute; left: 50%; top: 4px;
+    transform: translateX(-50%);
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #ff5fa2;
+    z-index: 1;
+  }
+
+  /* Tulipanes */
+  .flor {
+    position: absolute;
+    left: 50%; bottom: 60px;
+    width: 4px;
+    z-index: 3;
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(var(--ang));
+  }
+  .tallo {
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 5px;
+    height: var(--alto);
+    background: linear-gradient(to right, #3a9d23, #6fd14a);
+    border-radius: 3px;
+    transform-origin: bottom center;
+    transform: scaleY(0);
+    transition: transform 1.3s ease-out var(--retraso);
+  }
+  .abierto .tallo { transform: scaleY(1); }
+
+  .hoja {
+    position: absolute;
+    width: 30px; height: 12px;
+    background: linear-gradient(to right, #2f8f1f, #7be05a);
+    border-radius: 0 100% 0 100%;
+    transform-origin: left center;
+    transform: scale(0) rotate(var(--rh));
+    transition: transform .8s ease-out calc(var(--retraso) + .8s);
+  }
+  .hoja.izq { border-radius: 100% 0 100% 0; transform-origin: right center; }
+  .abierto .hoja { transform: scale(1) rotate(var(--rh)); }
+
+  .cabeza {
+    position: absolute;
+    left: 50%;
+    bottom: var(--alto);
+    width: 46px; height: 54px;
+    margin-left: -21px;
+    margin-bottom: -10px;
+    transform-origin: bottom center;
+    transform: scale(0) rotate(calc(var(--ang) * -0.4));
+    transition: transform .9s cubic-bezier(.34,1.56,.64,1) calc(var(--retraso) + 1.1s);
+    filter: drop-shadow(0 0 8px rgba(199, 125, 255, .55));
+  }
+  .abierto .cabeza { transform: scale(1) rotate(calc(var(--ang) * -0.4)); }
+  .cabeza svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Brillitos al abrir */
+  .chispa {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #f3d9ff;
+    box-shadow: 0 0 10px #d39bff;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .abierto .chispa { animation: chispa 3s ease-in-out infinite; animation-delay: var(--r); }
+  @keyframes chispa {
+    0% { opacity: 0; transform: translateY(0) scale(.5); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="cielo" id="cielo">
+    <div class="luna"></div>
+  </div>
+
+  <!-- Pantalla inicial -->
+  <div class="inicio" id="inicio">
+    <div class="toca">TOCA PARA ABRIR</div>
+    <svg class="corazon" viewBox="0 0 100 90">
+      <defs>
+        <radialGradient id="gCor" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#f0a8ff"/>
+          <stop offset="45%" stop-color="#c04cff"/>
+          <stop offset="100%" stop-color="#7a1fd1"/>
+        </radialGradient>
+      </defs>
+      <path d="M50 86 C20 64 4 48 4 28 C4 13 15 3 29 3 C39 3 46 9 50 17 C54 9 61 3 71 3 C85 3 96 13 96 28 C96 48 80 64 50 86 Z" fill="url(#gCor)"/>
+      <ellipse cx="28" cy="22" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 28 22)"/>
+    </svg>
+  </div>
+
+  <!-- Escena del ramo -->
+  <div class="escena" id="escena">
+    <h1 class="titulo">
+      ¡Feliz cumpleaños señora!
+      <span class="subtitulo">Flores pa ti</span>
+    </h1>
+
+    <div class="ramo" id="ramo">
+      <div class="envoltura atras"><div class="papel"></div></div>
+      <!-- Los tulipanes se agregan aquí con JavaScript -->
+      <div class="envoltura frente"><div class="papel"></div></div>
+      <div class="moño"><span></span></div>
+    </div>
+  </div>
+
+<script>
+  // ---------- Estrellas y estrellas fugaces ----------
+  const cielo = document.getElementById('cielo');
+  for (let i = 0; i < 120; i++) {
+    const e = document.createElement('div');
+    e.className = 'estrella';
+    e.style.left = Math.random() * 100 + '%';
+    e.style.top = Math.random() * 85 + '%';
+    const t = Math.random() < .15 ? 3 : 2;
+    e.style.width = e.style.height = t + 'px';
+    e.style.setProperty('--d', (2 + Math.random() * 3) + 's');
+    e.style.setProperty('--r', (Math.random() * 3) + 's');
+    cielo.appendChild(e);
+  }
+  for (let i = 0; i < 4; i++) {
+    const f = document.createElement('div');
+    f.className = 'fugaz';
+    f.style.left = (40 + Math.random() * 60) + '%';
+    f.style.top = (5 + Math.random() * 40) + '%';
+    f.style.setProperty('--r', (i * 1.6 + Math.random()) + 's');
+    cielo.appendChild(f);
+  }
+
+  // ---------- Tulipanes ----------
+  // Dibujo de la cabeza del tulipán (3 pétalos)
+  const tulipanSVG = (id) => `
+    <svg viewBox="0 0 46 54">
+      <defs>
+        <linearGradient id="p${id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e6b3ff"/>
+          <stop offset="50%" stop-color="#b05cf0"/>
+          <stop offset="100%" stop-color="#7b2cbf"/>
+        </linearGradient>
+        <linearGradient id="q${id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d08cff"/>
+          <stop offset="100%" stop-color="#5a189a"/>
+        </linearGradient>
+      </defs>
+      <path d="M4 18 C2 34 10 50 23 52 C14 44 10 30 12 6 C8 8 5 12 4 18Z" fill="url(#q${id})"/>
+      <path d="M42 18 C44 34 36 50 23 52 C32 44 36 30 34 6 C38 8 41 12 42 18Z" fill="url(#q${id})"/>
+      <path d="M23 2 C33 8 37 22 35 36 C33 46 28 52 23 52 C18 52 13 46 11 36 C9 22 13 8 23 2Z" fill="url(#p${id})"/>
+      <path d="M23 8 C27 14 28 24 26 34" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+
+  // Posición de cada flor: ángulo, altura del tallo y retraso
+  const flores = [
+    { ang: -28, alto: 250, retraso: 0.6 },
+    { ang: -18, alto: 300, retraso: 0.8 },
+    { ang:  -8, alto: 340, retraso: 0.5 },
+    { ang:   0, alto: 290, retraso: 0.9 },
+    { ang:   8, alto: 350, retraso: 0.7 },
+    { ang:  18, alto: 305, retraso: 0.6 },
+    { ang:  28, alto: 255, retraso: 0.85 },
+    { ang: -13, alto: 230, retraso: 1.0 },
+    { ang:  13, alto: 235, retraso: 1.05 },
+    { ang: -25, alto: 250, retraso: 0.6 },
+    { ang: -15, alto: 300, retraso: 0.8 },
+    { ang:  -5, alto: 340, retraso: 0.5 },
+    { ang:   2, alto: 290, retraso: 0.9 },
+    { ang:   7, alto: 350, retraso: 0.7 },
+    { ang:  15, alto: 305, retraso: 0.6 },
+    { ang:  25, alto: 255, retraso: 0.85 },
+    { ang: -11, alto: 230, retraso: 1.0 },
+    { ang:  9, alto: 235, retraso: 1.05 },
+    
+  ];
+
+  const ramo = document.getElementById('ramo');
+  const frente = ramo.querySelector('.envoltura.frente');
+
+  flores.forEach((f, i) => {
+    const flor = document.createElement('div');
+    flor.className = 'flor';
+    flor.style.setProperty('--ang', f.ang + 'deg');
+    flor.style.setProperty('--alto', f.alto + 'px');
+    flor.style.setProperty('--retraso', f.retraso + 's');
+
+    const izq = i % 2 === 0;
+    flor.innerHTML = `
+      <div class="tallo"></div>
+      <div class="hoja ${izq ? 'izq' : ''}" style="bottom:${f.alto * 0.35}px; ${izq ? 'right:3px' : 'left:3px'}; --rh:${izq ? 30 : -30}deg"></div>
+      <div class="cabeza">${tulipanSVG(i)}</div>`;
+    ramo.insertBefore(flor, frente);
+  });
+
+  // Brillitos alrededor del ramo
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElement('div');
+    c.className = 'chispa';
+    c.style.left = (10 + Math.random() * 80) + '%';
+    c.style.top = (5 + Math.random() * 55) + '%';
+    c.style.setProperty('--r', (3 + Math.random() * 3) + 's');
+    ramo.appendChild(c);
+  }
+
+  // ---------- Abrir ----------
+  const inicio = document.getElementById('inicio');
+  inicio.addEventListener('click', () => {
+    inicio.classList.add('oculto');
+    document.body.classList.add('abierto');
+  });
+</script>
+</body>
+</html>
